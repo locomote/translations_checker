@@ -37,7 +37,23 @@ module TranslationsChecker
     end
 
     def issues
-      @issues ||= diffs_for_locale("en").flat_map(&method(:file_issues))
+      @issues ||= diffs_for_locale("en").flat_map(&method(:file_issues)) + missing_translations
+    end
+
+    def missing_translations
+      diffs.select { |diff| translated_locales.include?(diff.locale) }.flat_map do |diff|
+        source = diff_for_locale_file(diff.locale_file.for_locale("en"))
+        diff.changes.select(&:deleted?).filter_map do |change|
+          next unless change.full_key && change.old_value.is_a?(String)
+          next if diff.locale_file.new_key_line(change.full_key)
+
+          # Changes to the English key are already checked by file_issues.
+          original = source.match_change(change)
+          next unless original.is_a?(NoChange) && original.new_line
+
+          MissingNewKey.new(original, change)
+        end
+      end
     end
 
     def example

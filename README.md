@@ -4,6 +4,7 @@
 This Gem provides checks for translation placeholders. It checks for:
 
 * Locale strings that have been added to `en`, but not to other locales
+* Locale strings removed from a translation while the original key still exists in `en`
 * Locale strings that have been removed from `en`, but not from other locales
 * Locale strings that have been added to all locales, but do not have the correct placeholder label in non-`en` locales (eg. `[ja]`)
 
